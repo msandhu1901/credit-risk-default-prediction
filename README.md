@@ -1,50 +1,45 @@
-# credit-risk-default-prediction
-Predicting borrower default risk using Logistic Regression and Random Forest on a 150K-row credit dataset
-Overview
+# Credit Risk & Default Prediction
 
-This project builds and compares machine learning models to predict borrower default risk using a real-world, 150,000-row credit history dataset. The goal is to identify high-risk borrowers and support data-driven lending decisions.
+Predicting which borrowers will default, using Logistic Regression and Random Forest on a 150,000-row credit history dataset.
 
-Problem
+## Problem
+Lenders lose money when borrowers default, so predicting default risk helps them decide who to approve, decline, or price higher.
 
-Financial institutions face significant risk when lending to borrowers. Accurately predicting default probability helps reduce losses and improve credit decision-making.
+The challenge: only about **7% of borrowers default**. With this kind of class imbalance, accuracy is misleading. A model that predicts "no default" for everyone is 93% accurate but catches zero defaulters.
 
-The real challenge in this dataset: only about 7% of borrowers actually default. This kind of class imbalance is common in risk modeling (rare disease detection, insurance claims, fraud detection) and makes plain accuracy a misleading metric, a model that predicts "no default" for everyone would still be 93% accurate while catching zero real defaulters.
+## Data
+"Give Me Some Credit" dataset from Kaggle: 150,000 borrowers with income, debt, credit utilization, and payment history.
+[Dataset on Kaggle](https://www.kaggle.com/c/GiveMeSomeCredit)
 
-Approach: 
+## Approach
+1. **Cleaning:** handled missing values in `MonthlyIncome` and `NumberOfDependents`
+2. **Outliers:** clipped extreme values in `MonthlyIncome`, `DebtRatio`, and `RevolvingUtilizationOfUnsecuredLines` at the 99th percentile
+3. **Exploration:** compared defaulters and non-defaulters on age, income, credit utilization, and payment history
+4. **Stratified train/test split** to keep the 7% default rate in both sets
+5. **Three models compared:**
+   - Baseline Logistic Regression (no adjustment for imbalance)
+   - Rebalanced Logistic Regression (`class_weight='balanced'`)
+   - Random Forest (balanced)
 
-Cleaned and preprocessed the dataset, handling missing values in MonthlyIncome and NumberOfDependents
+## Results
+| Model | Accuracy | Recall (defaults caught) | ROC-AUC |
+|---|---:|---:|---:|
+| Baseline Logistic Regression | 93.5% | 5.6% | 0.81 |
+| **Rebalanced Logistic Regression** | 76.1% | **75%** | **0.83** |
+| Random Forest (balanced) | 93.6% | 15% | — |
 
-Clipped extreme outliers in MonthlyIncome, DebtRatio, and RevolvingUtilizationOfUnsecuredLines at the 99th percentile
+## Why I chose the rebalanced Logistic Regression
+For a lender, missing a real defaulter (a false negative) costs far more than flagging a safe borrower for review (a false positive). The baseline model and Random Forest look accurate but miss most real defaulters.
 
-Explored which variables differed most between defaulters and non-defaulters (age, income, credit utilization, payment history)
+The rebalanced model gives up some accuracy but catches **75% of defaulters**, compared with 6% for the baseline and 15% for Random Forest. Late payment history and credit utilization were the strongest signals of default.
 
-Split the data with stratified sampling to preserve class balance in train/test sets
+## Impact
+Choosing the metric that matches the business problem, not just the highest accuracy, leads to better and more responsible lending decisions.
 
-Built and compared three models: 
-Baseline Logistic Regression (no adjustment for class imbalance)
-Rebalanced Logistic Regression (using class_weight='balanced')
-Random Forest (also balanced)
+## Tools
+Python (pandas, NumPy, scikit-learn) · seaborn · matplotlib · Jupyter Notebook
 
-Results
-
-Model	Accuracy	Recall (Default Class)
-
-Baseline Logistic Regression	93.5%	5.6%
-
-Rebalanced Logistic Regression	76.1%	75%
-
-Random Forest (balanced)	93.6%	15%
-
-Why I Chose the Rebalanced Logistic Regression
-
-In a real lending context, missing an actual defaulter (a false negative) is far more costly than incorrectly flagging a safe borrower (a false positive) for review. The baseline model and Random Forest both have high accuracy, but they miss the vast majority of real defaulters, that's not useful for a lender trying to manage risk.
-
-The rebalanced Logistic Regression sacrifices overall accuracy but catches 75% of actual defaulters, compared to just 6% (baseline) or 15% (Random Forest). Late payment history and credit utilization were the strongest signals separating defaulters from non-defaulters throughout the analysis.
-
-Tech Stack
-
-Python (pandas, NumPy, scikit-learn), seaborn, matplotlib, Jupyter Notebook
-
-Impact
-
-This project demonstrates how thoughtful model selection, prioritizing the right metric for the business problem, not just the highest accuracy can meaningfully improve credit risk assessment and support more accurate, responsible lending decisions.
+## How to run
+1. Download `cs-training.csv` from the Kaggle link above
+2. Install requirements: `pip install -r requirements.txt`
+3. Open `give_me_credit_cleaned.ipynb` and run all cells
